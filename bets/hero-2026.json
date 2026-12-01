@@ -1,0 +1,49 @@
+{
+  "id": "hero-2026",
+  "title": "Hero Bet: JD vs Bryan",
+  "eventName": "Hero World Challenge 2026",
+  "venue": "Albany, Bahamas",
+  "datesLabel": "Dec 3 to 6",
+  "start": "2026-12-03T00:00:00-06:00",
+  "par": 72,
+  "teams": [
+    {"id": "jd", "name": "JD"},
+    {"id": "br", "name": "Bryan"}
+  ],
+  "firstPick": "jd",
+  "pickOrder": "alternating",
+  "picksPerTeam": 10,
+  "scoring": {
+    "type": "lowest_team_total_to_par"
+  },
+  "espn": {
+    "eventId": "401850982",
+    "dates": "20261203-20261206"
+  },
+  "nameAliases": {
+    "matthew fitzpatrick": "Matt Fitzpatrick",
+    "jj spaun": "J.J. Spaun"
+  },
+  "field": [
+    {"name": "Scottie Scheffler", "rank": 1, "country": "USA"},
+    {"name": "Cameron Young", "rank": 3, "country": "USA"},
+    {"name": "Matt Fitzpatrick", "rank": 4, "country": "England"},
+    {"name": "Chris Gotterup", "rank": 7, "country": "USA"},
+    {"name": "Sam Burns", "rank": 9, "country": "USA"},
+    {"name": "Xander Schauffele", "rank": 10, "country": "USA"},
+    {"name": "Si Woo Kim", "rank": 13, "country": "Korea"},
+    {"name": "J.J. Spaun", "rank": 17, "country": "USA"},
+    {"name": "Robert MacIntyre", "rank": 18, "country": "Scotland"},
+    {"name": "Justin Thomas", "rank": 21, "country": "USA"},
+    {"name": "Ryan Gerard", "rank": 22, "country": "USA"},
+    {"name": "Hideki Matsuyama", "rank": 26, "country": "Japan"},
+    {"name": "Jacob Bridgeman", "rank": 28, "country": "USA"},
+    {"name": "Tom Kim", "rank": 30, "country": "Korea"},
+    {"name": "Sepp Straka", "rank": 32, "country": "Austria"},
+    {"name": "Akshay Bhatia", "rank": 33, "country": "USA"},
+    {"name": "Michael Brennan", "rank": 34, "country": "USA"},
+    {"name": "Tiger Woods", "rank": 0, "country": "USA"},
+    {"name": "Rickie Fowler", "rank": 0, "country": "USA"},
+    {"name": "Keegan Bradley", "rank": 0, "country": "USA"}
+  ]
+}
