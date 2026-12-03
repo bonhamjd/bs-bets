@@ -68,16 +68,6 @@
     if (picks.includes(fieldIndex)) return { error: "Already taken." };
     return { picks: picks.concat(fieldIndex) };
   }
-  function applyUndo(state) {
-    const picks = state.picks || [];
-    if (!picks.length) return { error: "Nothing to undo." };
-    return { picks: picks.slice(0, -1) };
-  }
-  function applyReset(state) {
-    if (!(state.picks || []).length) return { error: "Draft is already empty." };
-    return { picks: [] };
-  }
-
   function teamScore(ids, scores, cfg) {
     const rule = (cfg.scoring && cfg.scoring.type) || "lowest_team_total_to_par";
     if (rule === "lowest_team_total_strokes") {
@@ -202,8 +192,6 @@
     feedErr: "",
     feedState: "idle",
     tab: "draft",
-    undoArm: false,
-    resetArm: false,
     flash: "",
     syncErr: "",
     busy: false,
@@ -396,10 +384,6 @@
       h += `<div class="pcol"><h3 style="color:${teamColor(t.id)}">${esc(t.name)}</h3>${ids.length ? "<ol>" + ids.map((id) => "<li>" + esc(cfg.field[id].name) + "</li>").join("") + "</ol>" : '<div class="empty">No picks yet</div>'}</div>`;
     });
     h += `</div>`;
-    if (state.picks.length) {
-      const last = cfg.field[state.picks[state.picks.length - 1]].name;
-      h += `<div class="actions"><button class="btn2 warn" id="undoBtn">${state.undoArm ? "Tap again to undo " + esc(last) : "Undo last pick"}</button><button class="btn2" id="resetBtn">${state.resetArm ? "Tap again to clear the draft" : "Start over"}</button></div>`;
-    }
     return h;
   }
 
@@ -445,12 +429,11 @@
     }
     if (e.target.id === "whoBtn") { state.choosing = true; render(); return; }
     const tab = e.target.closest("[data-tab]");
-    if (tab) { state.tab = tab.getAttribute("data-tab"); state.undoArm = state.resetArm = false; render(); window.scrollTo({ top: 0 }); return; }
+    if (tab) { state.tab = tab.getAttribute("data-tab"); render(); window.scrollTo({ top: 0 }); return; }
     if (e.target.id === "feedBtn") { runFeed(); return; }
     const pick = e.target.closest("[data-pick]");
     if (pick) {
       const id = +pick.getAttribute("data-pick");
-      state.undoArm = state.resetArm = false;
       const res = await mutate((room) => applyPick(room, id, state.role, state.cfg));
       if (res.error) flash(res.error);
       else {
@@ -458,21 +441,6 @@
         flash(p.name + " is on " + teamById(state.cfg, state.role).name + "'s team.");
       }
       return;
-    }
-    if (e.target.id === "undoBtn") {
-      if (!state.undoArm) { state.undoArm = true; state.resetArm = false; render(); return; }
-      state.undoArm = false;
-      const res = await mutate(applyUndo);
-      if (res.error) flash(res.error);
-      else flash("Last pick undone.");
-      return;
-    }
-    if (e.target.id === "resetBtn") {
-      if (!state.resetArm) { state.resetArm = true; state.undoArm = false; render(); return; }
-      state.resetArm = false;
-      const res = await mutate(applyReset);
-      if (res.error) flash(res.error);
-      else flash("Draft cleared.");
     }
   });
 
@@ -513,7 +481,6 @@
         state.picks = room.picks.slice();
         state.v = room.v || 0;
         state.syncErr = "";
-        state.undoArm = state.resetArm = false;
         render();
       }
     } catch (e) {
@@ -555,7 +522,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { pollRoom(); runFeed(); } });
   }
 
-  window.BSBets = { start, applyPick, applyUndo, applyReset, onClock };
+  window.BSBets = { start, applyPick, onClock };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
