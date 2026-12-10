@@ -1,0 +1,132 @@
+{
+  "id": "pnc-2026",
+  "title": "PNC Bet: JD vs Bryan",
+  "eventName": "PNC Championship 2026",
+  "venue": "Ritz-Carlton Golf Club, Orlando",
+  "datesLabel": "Dec 19 to 20",
+  "start": "2026-12-19T00:00:00-06:00",
+  "par": 72,
+  "teams": [
+    {
+      "id": "jd",
+      "name": "JD"
+    },
+    {
+      "id": "br",
+      "name": "Bryan"
+    }
+  ],
+  "firstPick": "jd",
+  "pickOrder": "alternating",
+  "picksPerTeam": 5,
+  "scoring": {
+    "type": "lowest_team_total_to_par"
+  },
+  "espn": {
+    "eventId": "",
+    "dates": "20261219-20261220"
+  },
+  "nameAliases": {},
+  "field": [
+    {
+      "name": "Stewart Cink / Connor Cink",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "John Daly / John Daly II",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "David Duval / Brady Duval",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Jim Furyk / Tanner Furyk",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Padraig Harrington / Paddy Harrington",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Trevor Immelman / Jacob Immelman",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Brooks Koepka / Bob Koepka",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Nelly Korda / Petr Korda",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Matt Kuchar / Carson Kuchar",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Bernhard Langer / Christina Dejong",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Justin Leonard / Luke Leonard",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Mark O'Meara / Shaun O'Meara",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Annika Sorenstam / Will McGee",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Steve Stricker / Izzi Stricker",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Gary Player / Alexander Hall",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Nick Price / Greg Price",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Vijay Singh / Qass Singh",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Henrik Stenson / Karl Stenson",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Lee Trevino / Daniel Trevino",
+      "rank": 0,
+      "country": ""
+    },
+    {
+      "name": "Cameron Young / David Young",
+      "rank": 0,
+      "country": ""
+    }
+  ]
+}
