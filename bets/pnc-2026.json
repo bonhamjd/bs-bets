@@ -18,9 +18,10 @@
   ],
   "firstPick": "jd",
   "pickOrder": "alternating",
-  "picksPerTeam": 5,
+  "picksPerTeam": 6,
   "scoring": {
-    "type": "lowest_team_total_to_par"
+    "type": "best_n_to_par",
+    "bestN": 5
   },
   "espn": {
     "eventId": "",
