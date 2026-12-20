@@ -13,6 +13,7 @@
   };
   const fmtPar = (n) => (n == null ? "--" : n === 0 ? "E" : n > 0 ? "+" + n : String(n));
   const parCls = (n) => (n != null && n < 0 ? "under" : "");
+  const clockTime = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
   const ago = (t) => {
     const m = Math.round((Date.now() - t) / 60000);
     return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " hr ago";
@@ -397,6 +398,7 @@
     t = t[0].toUpperCase() + t.slice(1);
     if (state.feedState === "checking") t += " · checking…";
     else if (state.manualMsg) t += " · " + state.manualMsg;
+    if (state.refreshedAt) t += " · Refreshed " + clockTime(state.refreshedAt);
     if (state.busy) t += " · saving…";
     return t;
   }
@@ -479,7 +481,7 @@
     if (e.target.id === "whoBtn") { state.choosing = true; render(); return; }
     const tab = e.target.closest("[data-tab]");
     if (tab) { state.tab = tab.getAttribute("data-tab"); render(); window.scrollTo({ top: 0 }); return; }
-    if (e.target.id === "feedBtn") { if (state.cfg && state.cfg.manualScores) refreshManual(); else runFeed(); return; }
+    if (e.target.id === "feedBtn") { if (state.cfg && state.cfg.manualScores) refreshManual(true); else runFeed(true); return; }
     const pick = e.target.closest("[data-pick]");
     if (pick) {
       const id = +pick.getAttribute("data-pick");
@@ -493,7 +495,7 @@
     }
   });
 
-  async function refreshManual() {
+  async function refreshManual(mark) {
     if (state.feedState === "checking") return;
     state.feedState = "checking";
     state.manualMsg = "";
@@ -506,18 +508,22 @@
         state.names = buildNameIndex(fresh);
       }
       applyManual(state.cfg);
-      state.manualMsg = "refreshed just now";
+      state.manualMsg = "";
       state.feedErr = "";
+      if (mark) state.refreshedAt = Date.now();
     } catch (e) {
       state.manualMsg = "couldn't refresh, try again";
     }
     state.feedState = "idle";
     render();
-    setTimeout(() => { state.manualMsg = ""; render(); }, 5000);
   }
 
-  async function runFeed() {
-    if (state.cfg && state.cfg.manualScores) { applyManual(state.cfg); render(); return; }
+  async function runFeed(mark) {
+    if (state.cfg && state.cfg.manualScores) {
+      // Re-fetch so new hand-entered scores show up, including on the automatic check.
+      await refreshManual(mark || !state.refreshedAt);
+      return;
+    }
     if (state.feedState === "checking") return;
     state.feedState = "checking";
     render();
@@ -532,6 +538,7 @@
       }
       state.feedErr = "";
       state.reachedEspn = true;
+      if (mark || !state.refreshedAt) state.refreshedAt = Date.now();
       if (t) {
         state.scores = t;
         state.scoresAt = Date.now();
