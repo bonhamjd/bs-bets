@@ -105,7 +105,7 @@
       "country": ""
     },
     {
-      "name": "Nick Price / Greg Price",
+      "name": "Retief Goosen / Leo Goosen",
       "rank": 0,
       "country": ""
     },
@@ -129,5 +129,30 @@
       "rank": 0,
       "country": ""
     }
-  ]
+  ],
+  "manualScores": {
+    "label": "Round 1 final · scores entered by hand",
+    "scores": {
+      "Stewart Cink / Connor Cink": 66,
+      "John Daly / John Daly II": 64,
+      "David Duval / Brady Duval": 58,
+      "Jim Furyk / Tanner Furyk": 68,
+      "Padraig Harrington / Paddy Harrington": 66,
+      "Trevor Immelman / Jacob Immelman": 67,
+      "Brooks Koepka / Bob Koepka": 65,
+      "Nelly Korda / Petr Korda": 62,
+      "Matt Kuchar / Carson Kuchar": 66,
+      "Bernhard Langer / Christina Dejong": 61,
+      "Justin Leonard / Luke Leonard": 65,
+      "Mark O'Meara / Shaun O'Meara": 64,
+      "Annika Sorenstam / Will McGee": 63,
+      "Steve Stricker / Izzi Stricker": 62,
+      "Gary Player / Alexander Hall": 65,
+      "Retief Goosen / Leo Goosen": 59,
+      "Vijay Singh / Qass Singh": 61,
+      "Henrik Stenson / Karl Stenson": 59,
+      "Lee Trevino / Daniel Trevino": 68,
+      "Cameron Young / David Young": 61
+    }
+  }
 }

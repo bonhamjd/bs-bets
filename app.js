@@ -154,6 +154,30 @@
     return Object.keys(out).length ? out : null;
   }
 
+  /* ---------- manual scores (no ESPN feed) ---------- */
+  function applyManual(cfg) {
+    const m = cfg && cfg.manualScores;
+    if (!m || !m.scores) return false;
+    const out = {};
+    cfg.field.forEach((p, i) => {
+      const v = m.scores[p.name];
+      if (v == null) return;
+      const r1 = typeof v === "number" ? v : v.r1;
+      if (!(r1 > 0)) return;
+      const r2 = typeof v === "object" && v.r2 > 0 ? v.r2 : null;
+      const par = r1 + (r2 || 0) - (cfg.par || 72) * (r2 ? 2 : 1);
+      out[i] = { pos: "", par, today: null, thru: "F", r: [r1, r2, null, null], part: [null, null, null, null], st: "" };
+    });
+    const vals = Object.values(out).map((x) => x.par).sort((a, b) => a - b);
+    Object.values(out).forEach((x) => {
+      const r = vals.indexOf(x.par) + 1;
+      x.pos = (vals.filter((q) => q === x.par).length > 1 ? "T" : "") + r;
+    });
+    state.scores = out;
+    state.scoresAt = Date.now();
+    return true;
+  }
+
   /* ---------- sync ---------- */
   function emptyRoom() { return { v: 0, picks: [] }; }
   async function getJson(url, opts) {
@@ -327,14 +351,20 @@
       return { text: yours ? "Your pick, " + t.name : t.name + " is up", color: teamColor(turn) };
     }
     const start = Date.parse(cfg.start);
-      return { text: Date.now() < start ? "Draft done · scores start Thursday" : "Draft done · waiting for first scores", color: "" };
+      return { text: Date.now() < start ? "Draft done · scores start " + (cfg.manualScores ? "Saturday" : "Thursday") : "Draft done · waiting for first scores", color: "" };
   }
 
   function teamPanel(t, live) {
     const ids = teamPicks(state.picks, state.cfg, t.id);
     const tot = live ? teamScore(ids, state.scores, state.cfg).label : String(ids.length);
-    const sub = live ? (strokeTotalSum(ids) + " strokes so far") : (ids.length + " of " + state.cfg.picksPerTeam + " drafted");
+    const bestN = state.cfg.scoring && state.cfg.scoring.type === "best_n_to_par" ? state.cfg.scoring.bestN : 0;
+    const sub = live ? (bestN ? countedStrokes(ids, bestN) + " strokes · best " + bestN + " of " + ids.length : strokeTotalSum(ids) + " strokes so far") : (ids.length + " of " + state.cfg.picksPerTeam + " drafted");
     return `<div class="team"><span class="tname ${teamClass(t.id)}">${esc(t.name)}</span><div class="big ${live ? parCls(teamScore(ids, state.scores, state.cfg).value) : ""}">${esc(tot)}</div><div class="sub">${esc(sub)}</div></div>`;
+  }
+  function countedStrokes(ids, n) {
+    return ids.filter((id) => state.scores && state.scores[id] && state.scores[id].par != null)
+      .sort((a, b) => state.scores[a].par - state.scores[b].par).slice(0, n)
+      .reduce((a, id) => a + strokeTotal(state.scores[id]), 0);
   }
   function strokeTotalSum(ids) {
     return ids.reduce((a, id) => a + strokeTotal(state.scores && state.scores[id]), 0);
@@ -343,10 +373,10 @@
     const start = Date.parse(state.cfg.start);
     const started = !!(state.scores && Object.values(state.scores).some((s) => s && s.thru));
     let t = started
-      ? "Live from ESPN · updated " + ago(state.scoresAt)
+      ? (state.cfg.manualScores ? (state.cfg.manualScores.label || "Scores entered by hand") : "Live from ESPN · updated " + ago(state.scoresAt))
       : state.feedErr
         ? "Can't reach ESPN right now"
-        : (state.reachedEspn || state.scores ? "Connected to ESPN · " : "") + (Date.now() < start ? "scores start Thursday, Dec 3" : "waiting for first scores");
+        : (state.reachedEspn || state.scores ? "Connected to ESPN · " : "") + (Date.now() < start ? (state.cfg.manualScores ? "scores start Saturday, Dec 19" : "scores start Thursday, Dec 3") : "waiting for first scores");
     t = t[0].toUpperCase() + t.slice(1);
     if (state.feedState === "checking") t += " · checking…";
     if (state.busy) t += " · saving…";
@@ -363,7 +393,7 @@
       h += `<div class="clock" style="background:${teamColor(turn)}"><div><span>Pick ${state.picks.length + 1} of ${total}</span><br><b>${yours ? "Your pick, " + t.name : t.name + " is up"}</b></div><span>${cfg.field.length - state.picks.length} left</span></div>`;
       if (!yours) h += `<div class="note">Waiting on ${esc(t.name)}. This phone can only pick when it's your turn.</div>`;
     } else {
-      h += `<div class="note" style="margin-top:12px">Draft complete. Check the Teams tab once play starts Thursday.</div>`;
+      h += `<div class="note" style="margin-top:12px">Draft complete. Check the Teams tab once play starts ${state.cfg.manualScores ? "Saturday" : "Thursday"}.</div>`;
     }
     h += `<div class="list">`;
     cfg.field.forEach((p, i) => {
@@ -371,7 +401,7 @@
       const taken = owner != null;
       const can = !taken && turn && turn === state.role && !state.busy;
       const ownerName = taken ? teamById(cfg, owner).name : "";
-      const label = p.rank ? `${esc(p.country)} · world #${p.rank}` : `${esc(p.country)} · tournament invite`;
+      const label = p.rank ? `${esc(p.country)} · world #${p.rank}` : p.country ? `${esc(p.country)} · tournament invite` : "PNC team";
       const inner = `<span class="rk">${p.rank || "—"}</span><span><span class="nm">${esc(p.name)}</span><br><span class="ct">${label}</span></span>${taken ? `<span class="chip ${teamClass(owner)}">${esc(ownerName)}</span>` : "<span></span>"}`;
       h += can
         ? `<button class="row" data-pick="${i}">${inner}</button>`
@@ -445,6 +475,7 @@
   });
 
   async function runFeed() {
+    if (state.cfg && state.cfg.manualScores) { applyManual(state.cfg); render(); return; }
     if (state.feedState === "checking") return;
     state.feedState = "checking";
     render();
