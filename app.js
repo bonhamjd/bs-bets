@@ -86,6 +86,7 @@
   }
   function strokeTotal(s) {
     if (!s) return 0;
+    if (s.mid) return null;
     return (s.r || []).reduce((a, v) => a + (v || 0), 0) + (s.part || []).reduce((a, v) => a + (v || 0), 0);
   }
 
@@ -158,15 +159,30 @@
   function applyManual(cfg) {
     const m = cfg && cfg.manualScores;
     if (!m || !m.scores) return false;
+    const coursePar = cfg.par || 72;
     const out = {};
     cfg.field.forEach((p, i) => {
       const v = m.scores[p.name];
       if (v == null) return;
-      const r1 = typeof v === "number" ? v : v.r1;
-      if (!(r1 > 0)) return;
-      const r2 = typeof v === "object" && v.r2 > 0 ? v.r2 : null;
-      const par = r1 + (r2 || 0) - (cfg.par || 72) * (r2 ? 2 : 1);
-      out[i] = { pos: "", par, today: null, thru: "F", r: [r1, r2, null, null], part: [null, null, null, null], st: "" };
+      const o = typeof v === "number" ? { r1: v } : v;
+      const r1 = o.r1 > 0 ? o.r1 : null;
+      if (!r1) return;
+      const thruRaw = String(o.thru ?? "").trim().toUpperCase();
+      const today = o.today != null ? o.today : null;
+      let par, thru = "F", r2 = o.r2 > 0 ? o.r2 : null, partial = null, showToday = null;
+      if (r2) {
+        par = r1 + r2 - 2 * coursePar;
+      } else if (o.toPar != null && thruRaw) {
+        // Round 2 score so far, from the leaderboard's total to par (never a made-up stroke count).
+        const soFar = coursePar + (today != null ? today : o.toPar - (r1 - coursePar));
+        par = o.toPar;
+        showToday = today;
+        if (thruRaw === "F" || thruRaw === "18") r2 = soFar;
+        else { thru = thruRaw; partial = soFar; }
+      } else {
+        par = r1 - coursePar;
+      }
+      out[i] = { pos: "", par, today: showToday, thru, r: [r1, r2, null, null], part: [null, null, null, null], st: "", mid: partial != null };
     });
     const vals = Object.values(out).map((x) => x.par).sort((a, b) => a - b);
     Object.values(out).forEach((x) => {
@@ -358,7 +374,8 @@
     const ids = teamPicks(state.picks, state.cfg, t.id);
     const tot = live ? teamScore(ids, state.scores, state.cfg).label : String(ids.length);
     const bestN = state.cfg.scoring && state.cfg.scoring.type === "best_n_to_par" ? state.cfg.scoring.bestN : 0;
-    const sub = live ? (bestN ? countedStrokes(ids, bestN) + " strokes · best " + bestN + " of " + ids.length : strokeTotalSum(ids) + " strokes so far") : (ids.length + " of " + state.cfg.picksPerTeam + " drafted");
+    const mid = live && ids.some((id) => state.scores[id] && state.scores[id].mid);
+    const sub = live ? (mid ? (bestN ? "best " + bestN + " of " + ids.length + " · to par" : "to par") : bestN ? countedStrokes(ids, bestN) + " strokes · best " + bestN + " of " + ids.length : strokeTotalSum(ids) + " strokes so far") : (ids.length + " of " + state.cfg.picksPerTeam + " drafted");
     return `<div class="team"><span class="tname ${teamClass(t.id)}">${esc(t.name)}</span><div class="big ${live ? parCls(teamScore(ids, state.scores, state.cfg).value) : ""}">${esc(tot)}</div><div class="sub">${esc(sub)}</div></div>`;
   }
   function countedStrokes(ids, n) {
@@ -379,6 +396,7 @@
         : (state.reachedEspn || state.scores ? "Connected to ESPN · " : "") + (Date.now() < start ? (state.cfg.manualScores ? "scores start Saturday, Dec 19" : "scores start Thursday, Dec 3") : "waiting for first scores");
     t = t[0].toUpperCase() + t.slice(1);
     if (state.feedState === "checking") t += " · checking…";
+    else if (state.manualMsg) t += " · " + state.manualMsg;
     if (state.busy) t += " · saving…";
     return t;
   }
@@ -423,7 +441,8 @@
     const today = s && s.today != null && !s.st ? " · today " + fmtPar(s.today) : "";
     const rds = s ? s.r.map((v, i) => "R" + (i + 1) + " " + (v ?? (s.part[i] != null ? s.part[i] + "*" : "–"))).join("  ") : "No score yet";
     const tot = strokeTotal(s);
-    return `<div class="trow${showOwner ? " lrow" : ""}">${showOwner ? `<span class="rk">${esc(s && s.pos ? s.pos : "–")}</span>` : ""}<div><span class="nm">${esc(p.name)}</span>${s && s.st ? `<span class="flag">${esc(s.st)}</span>` : ""}${showOwner && o ? ` <span class="chip ${teamClass(o)}">${esc(teamById(cfg, o).name)}</span>` : ""}<div class="rds">${esc(thru + today)}</div><div class="rds">${esc(rds)}${tot ? " · " + tot + " strokes" : ""}</div></div><div class="sc ${parCls(par)}">${fmtPar(par)}</div></div>`;
+    const midRound = !!(s && s.mid);
+    return `<div class="trow${showOwner ? " lrow" : ""}">${showOwner ? `<span class="rk">${esc(s && s.pos ? s.pos : "–")}</span>` : ""}<div><span class="nm">${esc(p.name)}</span>${s && s.st ? `<span class="flag">${esc(s.st)}</span>` : ""}${showOwner && o ? ` <span class="chip ${teamClass(o)}">${esc(teamById(cfg, o).name)}</span>` : ""}<div class="rds">${esc(thru + today)}</div><div class="rds">${esc(rds)}${tot ? " · " + tot + " strokes" : midRound ? " · R2 in progress" : ""}</div></div><div class="sc ${parCls(par)}">${fmtPar(par)}</div></div>`;
   }
   function byPar(a, b) {
     const x = state.scores && state.scores[a], y = state.scores && state.scores[b];
@@ -460,7 +479,7 @@
     if (e.target.id === "whoBtn") { state.choosing = true; render(); return; }
     const tab = e.target.closest("[data-tab]");
     if (tab) { state.tab = tab.getAttribute("data-tab"); render(); window.scrollTo({ top: 0 }); return; }
-    if (e.target.id === "feedBtn") { runFeed(); return; }
+    if (e.target.id === "feedBtn") { if (state.cfg && state.cfg.manualScores) refreshManual(); else runFeed(); return; }
     const pick = e.target.closest("[data-pick]");
     if (pick) {
       const id = +pick.getAttribute("data-pick");
@@ -473,6 +492,29 @@
       return;
     }
   });
+
+  async function refreshManual() {
+    if (state.feedState === "checking") return;
+    state.feedState = "checking";
+    state.manualMsg = "";
+    render();
+    try {
+      const base = new URL("../bets/", location.href);
+      const fresh = await getJson(new URL(state.betId + ".json?t=" + Date.now(), base).href);
+      if (fresh && Array.isArray(fresh.field)) {
+        state.cfg = fresh;
+        state.names = buildNameIndex(fresh);
+      }
+      applyManual(state.cfg);
+      state.manualMsg = "refreshed just now";
+      state.feedErr = "";
+    } catch (e) {
+      state.manualMsg = "couldn't refresh, try again";
+    }
+    state.feedState = "idle";
+    render();
+    setTimeout(() => { state.manualMsg = ""; render(); }, 5000);
+  }
 
   async function runFeed() {
     if (state.cfg && state.cfg.manualScores) { applyManual(state.cfg); render(); return; }

@@ -131,28 +131,128 @@
     }
   ],
   "manualScores": {
-    "label": "Round 1 final · scores entered by hand",
+    "label": "Round 2 live · updated 12:25 PM CT · scores entered by hand",
     "scores": {
-      "Stewart Cink / Connor Cink": 66,
-      "John Daly / John Daly II": 64,
-      "David Duval / Brady Duval": 58,
-      "Jim Furyk / Tanner Furyk": 68,
-      "Padraig Harrington / Paddy Harrington": 66,
-      "Trevor Immelman / Jacob Immelman": 67,
-      "Brooks Koepka / Bob Koepka": 65,
-      "Nelly Korda / Petr Korda": 62,
-      "Matt Kuchar / Carson Kuchar": 66,
-      "Bernhard Langer / Christina Dejong": 61,
-      "Justin Leonard / Luke Leonard": 65,
-      "Mark O'Meara / Shaun O'Meara": 64,
-      "Annika Sorenstam / Will McGee": 63,
-      "Steve Stricker / Izzi Stricker": 62,
-      "Gary Player / Alexander Hall": 65,
-      "Retief Goosen / Leo Goosen": 59,
-      "Vijay Singh / Qass Singh": 61,
-      "Henrik Stenson / Karl Stenson": 59,
-      "Lee Trevino / Daniel Trevino": 68,
-      "Cameron Young / David Young": 61
+      "Stewart Cink / Connor Cink": {
+        "r1": 66,
+        "toPar": -12,
+        "today": -6,
+        "thru": "13"
+      },
+      "John Daly / John Daly II": {
+        "r1": 64,
+        "toPar": -13,
+        "today": -5,
+        "thru": "12"
+      },
+      "David Duval / Brady Duval": {
+        "r1": 58,
+        "toPar": -20,
+        "today": -6,
+        "thru": "7"
+      },
+      "Jim Furyk / Tanner Furyk": {
+        "r1": 68,
+        "toPar": -11,
+        "today": -7,
+        "thru": "15"
+      },
+      "Padraig Harrington / Paddy Harrington": {
+        "r1": 66,
+        "toPar": -15,
+        "today": -9,
+        "thru": "13"
+      },
+      "Trevor Immelman / Jacob Immelman": {
+        "r1": 67,
+        "toPar": -13,
+        "today": -8,
+        "thru": "14"
+      },
+      "Brooks Koepka / Bob Koepka": {
+        "r1": 65,
+        "toPar": -15,
+        "today": -8,
+        "thru": "12"
+      },
+      "Nelly Korda / Petr Korda": {
+        "r1": 62,
+        "toPar": -15,
+        "today": -5,
+        "thru": "10"
+      },
+      "Matt Kuchar / Carson Kuchar": {
+        "r1": 66,
+        "toPar": -13,
+        "today": -7,
+        "thru": "14"
+      },
+      "Bernhard Langer / Christina Dejong": {
+        "r1": 61,
+        "toPar": -16,
+        "today": -5,
+        "thru": "9"
+      },
+      "Justin Leonard / Luke Leonard": {
+        "r1": 65,
+        "toPar": -12,
+        "today": -5,
+        "thru": "13"
+      },
+      "Mark O'Meara / Shaun O'Meara": {
+        "r1": 64,
+        "toPar": -9,
+        "today": -1,
+        "thru": "11"
+      },
+      "Annika Sorenstam / Will McGee": {
+        "r1": 63,
+        "toPar": -16,
+        "today": -7,
+        "thru": "11"
+      },
+      "Steve Stricker / Izzi Stricker": {
+        "r1": 62,
+        "toPar": -18,
+        "today": -8,
+        "thru": "10"
+      },
+      "Gary Player / Alexander Hall": {
+        "r1": 65,
+        "toPar": -9,
+        "today": -2,
+        "thru": "12"
+      },
+      "Retief Goosen / Leo Goosen": {
+        "r1": 59,
+        "toPar": -19,
+        "today": -6,
+        "thru": "7"
+      },
+      "Vijay Singh / Qass Singh": {
+        "r1": 61,
+        "toPar": -15,
+        "today": -4,
+        "thru": "8"
+      },
+      "Henrik Stenson / Karl Stenson": {
+        "r1": 59,
+        "toPar": -18,
+        "today": -5,
+        "thru": "8"
+      },
+      "Lee Trevino / Daniel Trevino": {
+        "r1": 68,
+        "toPar": -7,
+        "today": -3,
+        "thru": "15"
+      },
+      "Cameron Young / David Young": {
+        "r1": 61,
+        "toPar": -17,
+        "today": -6,
+        "thru": "9"
+      }
     }
   }
 }
